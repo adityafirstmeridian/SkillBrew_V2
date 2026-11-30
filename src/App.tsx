@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Home,
   Search,
@@ -33,9 +33,38 @@ import {
   PlusSquare,
   IdCard,
   X,
-  Loader2,
   Mic,
+  Check,
+  ArrowUpRight,
+  Code2,
+  Smile,
+  Radio,
+  CheckCircle2,
+  Activity,
+  Clock,
+  Lightbulb,
+  ArrowLeft,
+  Globe,
+  Share2,
+  AlertTriangle,
+  ListChecks,
+  PhoneCall,
+  MapPin,
+  FileText,
+  Play,
+  Pause,
+  PhoneOff,
 } from 'lucide-react';
+
+// Half-filled circle icon for "Confirmed, needs depth" items
+function HalfCircleIcon({ className = 'w-4 h-4 text-slate-800 shrink-0' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className={className}>
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 2A6 6 0 0 0 8 14V2Z" fill="currentColor" />
+    </svg>
+  );
+}
 
 // Custom SMS Icon with 3 dots inside speech bubble
 function SmsIcon({ className = 'w-4 h-4 text-slate-500' }: { className?: string }) {
@@ -96,21 +125,117 @@ const CANDIDATE_REQUIREMENTS_MAP: Record<string, CandidateRequirement[]> = {
   ],
 };
 
+interface CallAttempt {
+  id: string;
+  status: 'Scheduled' | 'Call Failed' | 'Answered';
+  callTime: string;
+  scheduledBy: string;
+  fitScore?: string;
+  verdict?: string;
+}
+
+const DEFAULT_CALL_HISTORY: CallAttempt[] = [
+  {
+    id: 'call-1',
+    status: 'Scheduled',
+    callTime: 'November 24, 2026 · 03:36 PM',
+    scheduledBy: 'Scheduled by Aditya Raj · November 24, 2026 · 03:36 PM',
+  },
+  {
+    id: 'call-2',
+    status: 'Call Failed',
+    callTime: 'November 24, 2026 · 03:34 PM',
+    scheduledBy: 'Scheduled by Aditya Raj · November 24, 2026 · 03:34 PM',
+  },
+  {
+    id: 'call-3',
+    status: 'Answered',
+    callTime: 'November 20, 2026 · 02:22 PM',
+    scheduledBy: 'Scheduled by Aditya Raj · November 20, 2026 · 02:20 PM',
+    fitScore: '79 / 100',
+    verdict: 'Strong fit',
+  },
+];
+
+const CALL_HISTORY_BY_REQ: Record<string, CallAttempt[]> = {
+  'req-1': DEFAULT_CALL_HISTORY,
+  'req-2': [
+    {
+      id: 'call-2a',
+      status: 'Call Failed',
+      callTime: 'November 21, 2026 · 11:15 AM',
+      scheduledBy: 'Scheduled by Aditya Raj · November 21, 2026 · 11:15 AM',
+    },
+    {
+      id: 'call-2b',
+      status: 'Answered',
+      callTime: 'November 19, 2026 · 04:10 PM',
+      scheduledBy: 'Scheduled by Aditya Raj · November 19, 2026 · 04:08 PM',
+      fitScore: '79 / 100',
+      verdict: 'Strong fit',
+    },
+  ],
+};
+
+const WAVEFORM_BARS = [
+  14, 24, 18, 28, 16, 22, 12, 26, 20, 14, 30, 18, 12, 20, 16, 10, 14, 18, 26, 20,
+  14, 28, 22, 16, 24, 12, 18, 28, 22, 16, 26, 14, 20, 12, 24, 18, 30, 22, 16, 20,
+  14, 18, 26, 14, 10, 18, 24, 16, 28, 20, 14, 26, 22, 16, 24, 12, 18, 28, 20, 14,
+  26, 18, 12, 22, 16, 10, 14, 20, 26, 18, 28, 22, 14, 24, 18, 12, 26, 20, 16, 22,
+];
+
+const formatAudioTime = (secs: number) => {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+};
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<'Recommended' | 'Candidates' | 'Job Details'>('Candidates');
   const [showReportCard, setShowReportCard] = useState(false);
   const [reportCandidateName, setReportCandidateName] = useState<string>('');
   const [selectedRequirement, setSelectedRequirement] = useState<CandidateRequirement | null>(null);
-  const [reportStep, setReportStep] = useState<'select-requirement' | 'loading-report'>('select-requirement');
   const [selectedCandidates, setSelectedCandidates] = useState<string[]>([]);
-  const [currentView, setCurrentView] = useState<'dashboard' | 'brewvoice'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'brewvoice' | 'call-history' | 'report'>('dashboard');
+  const [selectedCallId, setSelectedCallId] = useState<string>('call-2');
+  const [showFullNote, setShowFullNote] = useState(true);
+  const [showTranscript, setShowTranscript] = useState(true);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [audioTimeSeconds, setAudioTimeSeconds] = useState(0);
+  const [highlightedTranscriptTime, setHighlightedTranscriptTime] = useState<string | null>(null);
+  const totalAudioSeconds = 336; // 5:36
+
+  const jumpToTranscript = (time: string) => {
+    const [m, s] = time.split(':').map(Number);
+    const secs = (Number.isFinite(m) ? m : 0) * 60 + (Number.isFinite(s) ? s : 0);
+    setShowTranscript(true);
+    setAudioTimeSeconds(secs);
+    setHighlightedTranscriptTime(time);
+    window.setTimeout(() => {
+      const el = document.getElementById(`transcript-turn-${time}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+
+  useEffect(() => {
+    if (!isPlayingAudio) return;
+    const timer = window.setInterval(() => {
+      setAudioTimeSeconds((prev) => {
+        if (prev >= totalAudioSeconds) {
+          setIsPlayingAudio(false);
+          return totalAudioSeconds;
+        }
+        return prev + 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isPlayingAudio]);
 
   const allCandidateNames = ['Raj', 'Test Yogesh', 'Shuvam Jena', 'Naresh Gali', 'Aditya Roy Test'];
 
   const openReportModal = (candidateName: string) => {
     setReportCandidateName(candidateName);
     setSelectedRequirement(null);
-    setReportStep('select-requirement');
     setShowReportCard(true);
   };
 
@@ -273,6 +398,931 @@ export default function App() {
                 >
                   Finish
                 </button>
+              </div>
+            </div>
+          ) : currentView === 'call-history' ? (
+            (() => {
+              const callHistory =
+                (selectedRequirement?.id && CALL_HISTORY_BY_REQ[selectedRequirement.id]) || DEFAULT_CALL_HISTORY;
+              return (
+                <div className="flex-1 flex flex-col bg-[#f8fafc] min-h-full">
+                  {/* Top Navigation Bar */}
+                  <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-4 sticky top-0 z-10">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentView('dashboard')}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-md transition-colors cursor-pointer shrink-0"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>Back</span>
+                      </button>
+                      <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                        <span className="text-sm font-bold text-slate-900 truncate">{reportCandidateName}</span>
+                        <span className="text-slate-300">·</span>
+                        <span className="text-xs font-medium text-slate-600 truncate">
+                          {selectedRequirement?.title || 'Business Analyst And Quality Analyst'}
+                        </span>
+                        {selectedRequirement?.matchScore && (
+                          <span className="bg-[#e0f2fe] text-[#0284c7] text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0">
+                            {selectedRequirement.matchScore} Match
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setShowReportCard(true)}
+                        className="text-xs font-medium text-[#0284c7] hover:bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+                      >
+                        Switch Requirement
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Call History List */}
+                  <div className="flex-1 p-4 md:p-8">
+                    <div className="max-w-3xl mx-auto">
+                      <div className="flex items-center gap-3 mb-3.5">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                          CALL HISTORY
+                        </h2>
+                        <span className="text-xs font-medium text-slate-500">{callHistory.length}</span>
+                      </div>
+
+                      <div className="space-y-3">
+                        {callHistory.map((call) => {
+                          const isSelected = selectedCallId === call.id;
+                          const statusColor =
+                            call.status === 'Scheduled'
+                              ? 'text-[#0263d1]'
+                              : call.status === 'Call Failed'
+                                ? 'text-[#dc2626]'
+                                : 'text-[#16a34a]';
+
+                          return (
+                            <div
+                              key={call.id}
+                              onClick={() => setSelectedCallId(call.id)}
+                              className={`bg-white rounded-xl p-4 transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'border-[1.5px] border-[#0263d1]'
+                                  : 'border border-slate-200 hover:border-slate-300'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-3 flex-wrap">
+                                <span className={`text-sm font-semibold ${statusColor}`}>{call.status}</span>
+                                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0263d1]">
+                                  <Phone className="w-3.5 h-3.5" />
+                                  <span>{call.callTime}</span>
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2 text-xs text-slate-500 mt-2">
+                                <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
+                                <span>{call.scheduledBy}</span>
+                              </div>
+
+                              {call.status === 'Answered' && (
+                                <div className="mt-4 flex items-end justify-between gap-4">
+                                  <div className="flex items-center gap-8">
+                                    <div>
+                                      <div className="text-[11px] text-slate-500">Fit score</div>
+                                      <div className="text-sm font-semibold text-[#16a34a] mt-0.5">
+                                        {call.fitScore}
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="text-[11px] text-slate-500">Verdict</div>
+                                      <div className="text-sm font-semibold text-[#16a34a] mt-0.5">
+                                        {call.verdict}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedCallId(call.id);
+                                      setCurrentView('report');
+                                    }}
+                                    className="text-xs font-semibold text-[#0263d1] hover:underline cursor-pointer"
+                                  >
+                                    Report
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()
+          ) : currentView === 'report' ? (
+            <div className="flex-1 flex flex-col bg-[#f8fafc] min-h-full">
+              {/* Top Report Navigation Bar */}
+              <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-4 sticky top-0 z-10">
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentView('call-history')}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-md transition-colors cursor-pointer shrink-0"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Back</span>
+                  </button>
+                  <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span className="text-xs font-medium text-slate-600 truncate">
+                      {selectedRequirement?.title || 'Business Analyst And Quality Analyst'}
+                    </span>
+                    {selectedRequirement?.matchScore && (
+                      <span className="bg-[#e0f2fe] text-[#0284c7] text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0">
+                        {selectedRequirement.matchScore} Match
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowReportCard(true)}
+                    className="text-xs font-medium text-[#0284c7] hover:bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+                  >
+                    Switch Requirement
+                  </button>
+                </div>
+              </div>
+
+              {/* Full View SkillBrew Report Sheet */}
+              <div className="flex-1 p-4 md:p-6">
+                <div className="max-w-6xl mx-auto bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+                  {/* Candidate Header Banner */}
+                  <div className="border-b border-slate-200 px-6 py-5 bg-gradient-to-r from-white to-slate-50/60 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div className="flex items-start gap-4 min-w-0">
+                      <div className="w-13 h-13 rounded-full bg-[#e0f2fe] border border-sky-200 text-[#0284c7] font-bold text-lg flex items-center justify-center shrink-0">
+                        {(reportCandidateName || 'A').charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 space-y-2">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <h1 className="text-xl font-bold text-slate-900 leading-tight">
+                            {reportCandidateName || 'Aditya'}
+                          </h1>
+                          <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-0.5 rounded-md">
+                            <Briefcase className="w-3 h-3 text-slate-500" />
+                            <span>UX Designer</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 bg-[#ecfdf5] border border-[#bbf7d0] text-[#15803d] text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                            <Check className="w-3 h-3 stroke-[2.4]" />
+                            <span>Strong fit</span>
+                          </span>
+                        </div>
+
+                        {/* Recruiter-friendly labeled contact & location info */}
+                        <div className="flex items-center gap-4 text-xs text-slate-600 flex-wrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="text-slate-400">Phone:</span>
+                            <span className="font-medium text-slate-800">+917295963369</span>
+                          </div>
+                          <div className="inline-flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="text-slate-400">Locations:</span>
+                            <span className="font-medium text-slate-800">Pune, punjab, patna</span>
+                          </div>
+                        </div>
+
+                        {/* Clear labeled call details */}
+                        <div className="flex items-center gap-2.5 text-[11px] text-slate-600 flex-wrap pt-0.5">
+                          <span className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-md">
+                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                            <span className="text-slate-400">Call Date:</span>
+                            <span className="font-medium text-slate-700">20 Nov 2026</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-md">
+                            <Clock className="w-3.5 h-3.5 text-slate-400" />
+                            <span className="text-slate-400">Duration:</span>
+                            <span className="font-medium text-slate-700">5 min 38 sec</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-md">
+                            <Globe className="w-3.5 h-3.5 text-slate-400" />
+                            <span className="text-slate-400">Language:</span>
+                            <span className="font-medium text-slate-700">English (Indian)</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+                      <button
+                        type="button"
+                        title="Call Candidate"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer shadow-2xs"
+                      >
+                        <PhoneCall className="w-3.5 h-3.5 text-[#16a34a]" />
+                        <span>Call</span>
+                      </button>
+                      <button
+                        type="button"
+                        title="Share Report"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer shadow-2xs"
+                      >
+                        <Share2 className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Share</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Two-Column Body */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12">
+                    {/* Left Fit Summary Column */}
+                    <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 p-6 space-y-5 bg-slate-50/40">
+                      {/* Overall Recommendation Card */}
+                      <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4 space-y-3">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#15803d]">
+                          Overall Recommendation
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="relative w-20 h-20 shrink-0 flex items-center justify-center bg-white rounded-full shadow-2xs">
+                            <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                              <circle
+                                cx="40"
+                                cy="40"
+                                r="34"
+                                fill="none"
+                                stroke="#e2e8f0"
+                                strokeWidth="4.5"
+                              />
+                              <circle
+                                cx="40"
+                                cy="40"
+                                r="34"
+                                fill="none"
+                                stroke="#22c55e"
+                                strokeWidth="4.5"
+                                strokeLinecap="round"
+                                strokeDasharray={2 * Math.PI * 34}
+                                strokeDashoffset={2 * Math.PI * 34 * (1 - 0.79)}
+                              />
+                            </svg>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center">
+                              <span className="text-xl font-bold text-slate-900 leading-none">79</span>
+                              <span className="text-[10px] font-medium text-slate-400 mt-0.5">/ 100</span>
+                            </div>
+                          </div>
+
+                          <div className="min-w-0">
+                            <h2 className="text-lg font-bold text-[#15803d] leading-tight">Strong fit</h2>
+                            <p className="text-xs text-slate-700 mt-1 leading-relaxed">
+                              No blockers. Candidate meets experience and budget requirements, and is open to hybrid work in Patna
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Recruiter Quick Takeaways */}
+                      <div className="space-y-2.5">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          Why This Candidate Matches
+                        </div>
+                        <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+                          <div className="flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed">
+                            <span className="w-5 h-5 rounded-full bg-[#ecfdf5] text-[#16a34a] flex items-center justify-center shrink-0 mt-0.5">
+                              <Check className="w-3.5 h-3.5 stroke-[2.4]" />
+                            </span>
+                            <div>
+                              <span className="font-semibold text-slate-900 block">Salary Fit</span>
+                              <span>Expected CTC of 5-6 LPA fits within the 3-6 LPA budget.</span>
+                            </div>
+                          </div>
+                          <div className="border-t border-slate-100 pt-2.5 flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed">
+                            <span className="w-5 h-5 rounded-full bg-[#ecfdf5] text-[#16a34a] flex items-center justify-center shrink-0 mt-0.5">
+                              <Check className="w-3.5 h-3.5 stroke-[2.4]" />
+                            </span>
+                            <div>
+                              <span className="font-semibold text-slate-900 block">Location &amp; Work Mode</span>
+                              <span>Candidate is comfortable with the hybrid work model specifically in Patna.</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Things to Double-Check */}
+                      <div className="space-y-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          What to Double-Check
+                        </div>
+                        <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed">
+                          <AlertTriangle className="w-4 h-4 text-[#d97706] shrink-0 mt-0.5" />
+                          <span>Responses regarding Adobe XD and WCAG standards were brief and lacked depth.</span>
+                        </div>
+                      </div>
+
+                      {/* Collapsible Note */}
+                      <div className="bg-white border border-slate-200 rounded-xl p-3.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowFullNote((prev) => !prev)}
+                          className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[#0284c7] hover:text-[#0369a1] cursor-pointer"
+                        >
+                          <span className="inline-flex items-center gap-1.5">
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Read Rhea&apos;s full note</span>
+                          </span>
+                          {showFullNote ? (
+                            <ChevronDown className="w-4 h-4" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4" />
+                          )}
+                        </button>
+                        {showFullNote && (
+                          <p className="text-xs text-slate-600 leading-relaxed mt-3 pt-2.5 border-t border-slate-100">
+                            Solid mid-level UX Designer fit with relevant experience and compensation expectations aligned with the budget. The candidate demonstrated a clear understanding of design workflows, user research, and cross-functional collaboration. They are specifically open to the Patna location for the hybrid arrangement. However, their answers regarding Adobe XD and accessibility standards were brief, making those areas worth probing further during the interview.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right Main Section-by-Section Content */}
+                    <div className="lg:col-span-8 p-6 space-y-7 bg-white">
+                      {/* Section 1: SCREENING */}
+                      <div className="space-y-5">
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <ListChecks className="w-4 h-4 text-slate-400" />
+                          <h3 className="text-xs font-semibold uppercase tracking-wider">SCREENING</h3>
+                        </div>
+
+                        {/* Strengths */}
+                        <div>
+                          <div className="flex items-center gap-2.5 mb-3">
+                            <h4 className="text-sm font-bold text-slate-900">Strengths</h4>
+                            <span className="bg-[#dcfce7] text-[#15803d] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                              7 cleared
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {[
+                              {
+                                title: 'Candidate Introduction',
+                                value: 'UX Designer',
+                                timestamp: '1:06',
+                              },
+                              {
+                                title: 'UX Design Experience Validation',
+                                value: '3.5 years',
+                                timestamp: '1:24',
+                              },
+                              {
+                                title: 'Location & Hybrid Work Fit',
+                                value: 'Patna',
+                                timestamp: '2:36',
+                              },
+                              {
+                                title: 'User Research and Analytics Exposure',
+                                value: 'Competitor analysis and flow review',
+                                timestamp: '3:25',
+                              },
+                              {
+                                title: 'Design System & Cross-Functional Fit',
+                                value: 'Collaborates with PMs and developers',
+                                timestamp: null,
+                              },
+                              {
+                                title: 'Expected Compensation',
+                                value: '5-6 LPA',
+                                timestamp: '5:10',
+                              },
+                              {
+                                title: 'Notice Period & Contract Availability',
+                                value: 'Serving notice, 60 days left',
+                                timestamp: '5:28',
+                              },
+                            ].map((item) => (
+                              <div
+                                key={item.title}
+                                className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <Check className="w-4 h-4 text-[#16a34a] shrink-0 stroke-[2.2]" />
+                                    <span className="text-sm font-semibold text-slate-900 leading-snug">
+                                      {item.title}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <span className="bg-[#e0f2fe] text-[#0284c7] border border-sky-200/80 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+                                      Medium
+                                    </span>
+                                    {item.timestamp && (
+                                      <button
+                                        type="button"
+                                        onClick={() => jumpToTranscript(item.timestamp)}
+                                        title="Jump to this moment in transcript"
+                                        className="bg-[#e0f2fe] hover:bg-sky-200/80 text-[#0284c7] border border-sky-200/80 hover:border-sky-300 text-[11px] font-medium px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                      >
+                                        <span>{item.timestamp}</span>
+                                        <ArrowUpRight className="w-3 h-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                                <p className="text-xs text-slate-600 pl-6 mt-1.5">{item.value}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Confirmed, needs depth */}
+                        <div>
+                          <div className="flex items-center gap-2.5">
+                            <h4 className="text-sm font-bold text-slate-900">Confirmed, needs depth</h4>
+                            <span className="bg-[#e0f2fe] text-[#0284c7] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                              3 areas
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 mt-1 mb-3">
+                            Confirmed each area but answered briefly. Worth probing each in the interview.
+                          </p>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="bg-white border border-slate-200 rounded-xl p-4">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <HalfCircleIcon className="w-4 h-4 text-slate-800 shrink-0" />
+                                  <span className="text-sm font-semibold text-slate-900 leading-snug">
+                                    Wireframing &amp; Prototyping Tooling
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <span className="bg-[#e0f2fe] text-[#0284c7] border border-sky-200/80 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+                                    Medium
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => jumpToTranscript('3:40')}
+                                    title="Jump to 3:40 in transcript"
+                                    className="bg-[#e0f2fe] hover:bg-sky-200/80 text-[#0284c7] border border-sky-200/80 hover:border-sky-300 text-[11px] font-medium px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                  >
+                                    <span>3:40</span>
+                                    <ArrowUpRight className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              </div>
+                              <p className="text-xs text-slate-600 pl-6 mt-1.5">Figma, familiar with Adobe XD</p>
+                            </div>
+
+                            <div className="bg-white border border-slate-200 rounded-xl p-4">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <HalfCircleIcon className="w-4 h-4 text-slate-800 shrink-0" />
+                                  <span className="text-sm font-semibold text-slate-900 leading-snug">
+                                    Usability Testing &amp; Iteration
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <span className="bg-[#e0f2fe] text-[#0284c7] border border-sky-200/80 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+                                    Medium
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => jumpToTranscript('3:57')}
+                                    title="Jump to 3:57 in transcript"
+                                    className="bg-[#e0f2fe] hover:bg-sky-200/80 text-[#0284c7] border border-sky-200/80 hover:border-sky-300 text-[11px] font-medium px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                  >
+                                    <span>3:57</span>
+                                    <ArrowUpRight className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              </div>
+                              <p className="text-xs text-slate-600 pl-6 mt-1.5">A/B testing, positive/negative testing</p>
+                            </div>
+                          </div>
+
+                          <div className="bg-white border border-slate-200 rounded-xl p-4 mt-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <HalfCircleIcon className="w-4 h-4 text-slate-800 shrink-0" />
+                                <span className="text-sm font-semibold text-slate-900 leading-snug">
+                                  Accessibility Standards (WCAG)
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span className="bg-[#e0f2fe] text-[#0284c7] border border-sky-200/80 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+                                  Medium
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => jumpToTranscript('4:07')}
+                                  title="Jump to 4:07 in transcript"
+                                  className="bg-[#e0f2fe] hover:bg-sky-200/80 text-[#0284c7] border border-sky-200/80 hover:border-sky-300 text-[11px] font-medium px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                >
+                                  <span>4:07</span>
+                                  <ArrowUpRight className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                            <p className="text-xs text-slate-600 pl-6 mt-1.5">Yes</p>
+                          </div>
+                        </div>
+
+                        {/* Match Pills */}
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 mb-2.5">Match</h4>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {['Interested', 'Experience', 'Location', 'Compensation'].map((item) => (
+                              <span
+                                key={item}
+                                className="inline-flex items-center gap-1.5 bg-[#f0fdf4] border border-[#bbf7d0] text-[#15803d] text-xs font-medium px-3 py-1 rounded-full"
+                              >
+                                <Check className="w-3.5 h-3.5 text-[#16a34a] stroke-[2.2]" />
+                                <span>{item}</span>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Section 2: TECHNICAL FIT */}
+                      <div className="border-t border-slate-200 pt-6">
+                        <div className="flex items-center gap-2 text-slate-500 mb-4">
+                          <Code2 className="w-4 h-4 text-slate-400" />
+                          <h3 className="text-xs font-semibold uppercase tracking-wider">TECHNICAL FIT</h3>
+                        </div>
+
+                        <div className="space-y-5">
+                          <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6">
+                            <div className="sm:w-40 shrink-0 text-sm font-semibold text-slate-900">Adobe XD</div>
+                            <div className="flex-1 min-w-0">
+                              <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                                <div className="h-full bg-[#dc2626] rounded-full" style={{ width: '40%' }} />
+                              </div>
+                              <p className="text-xs text-slate-500 mt-1.5">
+                                Candidate confirmed familiarity with Adobe XD but did not elaborate on specific usage.
+                              </p>
+                            </div>
+                            <div className="w-8 text-right text-sm font-semibold text-slate-800 shrink-0">40</div>
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6">
+                            <div className="sm:w-40 shrink-0 text-sm font-semibold text-slate-900">Design Thinking</div>
+                            <div className="flex-1 min-w-0">
+                              <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                                <div className="h-full bg-[#22c55e] rounded-full" style={{ width: '60%' }} />
+                              </div>
+                              <p className="text-xs text-slate-500 mt-1.5">
+                                Candidate demonstrated a working knowledge of design thinking through competitor analysis and iterative prototyping.
+                              </p>
+                            </div>
+                            <div className="w-8 text-right text-sm font-semibold text-slate-800 shrink-0">60</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Section 3: PERSONALITY SIGNALS */}
+                      <div className="border-t border-slate-200 pt-6">
+                        <div className="flex items-center justify-between gap-4 mb-4">
+                          <div className="flex items-center gap-2 text-slate-500">
+                            <Smile className="w-4 h-4 text-slate-400" />
+                            <h3 className="text-xs font-semibold uppercase tracking-wider">PERSONALITY SIGNALS</h3>
+                          </div>
+                          <span className="text-xs text-slate-500">grounded in what they said</span>
+                        </div>
+
+                        <div className="space-y-5">
+                          {[
+                            {
+                              label: 'Confidence',
+                              score: 80,
+                              text: 'Candidate spoke assertively about their capabilities and actively clarified location requirements.',
+                            },
+                            {
+                              label: 'Intent',
+                              score: 80,
+                              text: 'Candidate showed clear intent by ensuring the location aligned with their preferences.',
+                            },
+                            {
+                              label: 'Interest',
+                              score: 80,
+                              text: 'Candidate engaged fully with the screening questions and provided detailed answers.',
+                            },
+                            {
+                              label: 'Communication',
+                              score: 70,
+                              text: 'Candidate communicated ideas clearly, though with some minor grammatical inconsistencies.',
+                            },
+                            {
+                              label: 'Energy',
+                              score: 75,
+                              text: 'Candidate maintained a steady and responsive energy level throughout the call.',
+                            },
+                            {
+                              label: 'Professionalism',
+                              score: 80,
+                              text: 'Candidate was polite, stayed on topic, and asked relevant clarifying questions.',
+                            },
+                          ].map((signal) => (
+                            <div key={signal.label} className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6">
+                              <div className="sm:w-40 shrink-0 text-sm font-semibold text-slate-900">{signal.label}</div>
+                              <div className="flex-1 min-w-0">
+                                <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-[#22c55e] rounded-full"
+                                    style={{ width: `${signal.score}%` }}
+                                  />
+                                </div>
+                                <p className="text-xs text-slate-500 mt-1.5">{signal.text}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Section 4: CALL QUALITY */}
+                      <div className="border-t border-slate-200 pt-6">
+                        <div className="flex items-center gap-2 text-slate-500 mb-4">
+                          <Radio className="w-4 h-4 text-slate-400" />
+                          <h3 className="text-xs font-semibold uppercase tracking-wider">CALL QUALITY</h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="bg-[#fafafa] border border-slate-200 rounded-xl p-4">
+                            <CheckCircle2 className="w-4 h-4 text-[#f97316]" />
+                            <div className="text-base font-medium text-[#f97316] mt-2">Answered</div>
+                            <div className="text-xs text-slate-500 mt-0.5">Call status</div>
+                          </div>
+
+                          <div className="bg-[#fafafa] border border-slate-200 rounded-xl p-4">
+                            <Activity className="w-4 h-4 text-[#22c55e]" />
+                            <div className="text-base font-medium text-[#22c55e] mt-2">High</div>
+                            <div className="text-xs text-slate-500 mt-0.5">Engagement</div>
+                          </div>
+
+                          <div className="bg-[#fafafa] border border-slate-200 rounded-xl p-4">
+                            <Clock className="w-4 h-4 text-slate-500" />
+                            <div className="text-base font-medium text-slate-900 mt-2">5 min 38 sec</div>
+                            <div className="text-xs text-slate-500 mt-0.5">Duration</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Section 5: WHAT TO DO NEXT */}
+                      <div className="border-t border-slate-200 pt-6">
+                        <div className="flex items-center gap-2 text-slate-500 mb-4">
+                          <Lightbulb className="w-4 h-4 text-slate-400" />
+                          <h3 className="text-xs font-semibold uppercase tracking-wider">WHAT TO DO NEXT</h3>
+                        </div>
+
+                        <div className="bg-[#fafafa] border border-slate-200 rounded-xl p-4">
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span className="text-sm font-semibold text-slate-900">
+                              Probe Adobe XD and WCAG depth
+                            </span>
+                            <span className="bg-[#e0f2fe] text-[#0284c7] text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+                              Clarification Needed
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                            Candidate gave very brief answers regarding Adobe XD and accessibility standards. Verify practical depth in these areas during the next round.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Section 6: CALL TRANSCRIPT & RECORDING */}
+                      <div className="border border-sky-200/80 rounded-2xl bg-gradient-to-b from-[#f8fbff] to-white shadow-xs overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#eff6ff] via-[#f0f9ff] to-white px-5 py-4 border-b border-sky-100 flex items-center justify-between gap-4 flex-wrap">
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="w-9 h-9 rounded-xl bg-[#0263d1] text-white flex items-center justify-center shadow-xs shrink-0">
+                              <FileText className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2.5 flex-wrap">
+                                <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+                                  Call Recording &amp; Transcript
+                                </h3>
+                                <span className="bg-white border border-sky-200 text-[#0263d1] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                  33 turns · 5 min 38 sec
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5 flex-wrap">
+                                <span>English (Indian)</span>
+                                <span className="text-slate-300">·</span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <PhoneOff className="w-3 h-3 text-slate-400" />
+                                  <span className="font-medium text-slate-600">Normal hangup</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setShowTranscript((prev) => !prev)}
+                            className="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 px-3 py-1.5 rounded-lg shadow-2xs transition-colors cursor-pointer shrink-0"
+                            title={showTranscript ? 'Collapse transcript' : 'Expand transcript'}
+                          >
+                            <span>{showTranscript ? 'Hide Transcript' : 'Show Transcript'}</span>
+                            {showTranscript ? (
+                              <ChevronUp className="w-3.5 h-3.5 text-slate-500" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+                            )}
+                          </button>
+                        </div>
+
+                        {showTranscript && (
+                          <div className="p-5 space-y-4">
+                            {/* Audio Waveform Player */}
+                            <div className="border border-sky-100 rounded-xl bg-white px-4 py-3 flex items-center gap-3.5 shadow-2xs">
+                              <button
+                                type="button"
+                                onClick={() => setIsPlayingAudio((prev) => !prev)}
+                                className="w-9 h-9 rounded-full bg-[#0263d1] hover:bg-[#0252ad] text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                                title={isPlayingAudio ? 'Pause recording' : 'Play recording'}
+                              >
+                                {isPlayingAudio ? (
+                                  <Pause className="w-4 h-4 fill-current" />
+                                ) : (
+                                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                                )}
+                              </button>
+
+                              {/* Waveform Bars */}
+                              <div className="flex-1 flex items-center gap-[3px] h-9 overflow-hidden relative">
+                                {WAVEFORM_BARS.map((height, idx) => {
+                                  const progress = audioTimeSeconds / totalAudioSeconds;
+                                  const barFraction = idx / WAVEFORM_BARS.length;
+                                  const isPlayed = barFraction <= progress && audioTimeSeconds > 0;
+                                  return (
+                                    <button
+                                      key={idx}
+                                      type="button"
+                                      onClick={() =>
+                                        setAudioTimeSeconds(Math.round(barFraction * totalAudioSeconds))
+                                      }
+                                      aria-label={`Jump to ${formatAudioTime(Math.round(barFraction * totalAudioSeconds))}`}
+                                      className={`w-[3px] rounded-full shrink-0 transition-colors cursor-pointer ${
+                                        isPlayed ? 'bg-[#0263d1]' : 'bg-slate-300 hover:bg-slate-400'
+                                      }`}
+                                      style={{ height: `${height}px` }}
+                                    />
+                                  );
+                                })}
+                              </div>
+
+                              <span className="text-xs font-medium text-slate-500 tabular-nums shrink-0">
+                                {formatAudioTime(audioTimeSeconds)} / 5:36
+                              </span>
+                            </div>
+
+                            {/* Transcript Turns */}
+                            <div className="space-y-1.5">
+                              {[
+                                {
+                                  speaker: 'RHEA',
+                                  isCandidate: false,
+                                  time: '0:00',
+                                  seconds: 0,
+                                  text: 'Hi, this is Rhea calling from First Meridian Global Pvt Ltd about a UX Designer opportunity — would now be a good time to talk about it?',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '0:03',
+                                  seconds: 3,
+                                  text: 'This call is now being recorded.',
+                                },
+                                {
+                                  speaker: 'RHEA',
+                                  isCandidate: false,
+                                  time: '0:05',
+                                  seconds: 5,
+                                  text: 'Global Pvt Ltd about a UX Designer opportunity—would now be a good time to talk about it?',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '0:13',
+                                  seconds: 13,
+                                  text: 'Yes, we can have a talk.',
+                                },
+                                {
+                                  speaker: 'RHEA',
+                                  isCandidate: false,
+                                  time: '0:16',
+                                  seconds: 16,
+                                  text: 'Great. Just to give you a quick heads up, this is for a hybrid contract role. To start, could you please introduce yourself and walk me through your UX design background?',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '1:06',
+                                  seconds: 66,
+                                  text: `My name is ${reportCandidateName || 'Aditya Raj'}. I am a UX designer. Right now I'm working with First Meridian Global services as a UX designer.`,
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '1:24',
+                                  seconds: 84,
+                                  text: 'I have 3.5 years of hands-on UX design experience across web and mobile applications.',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '2:36',
+                                  seconds: 156,
+                                  text: 'Yes, I am comfortable with the hybrid work model specifically in Patna.',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '3:25',
+                                  seconds: 205,
+                                  text: 'Before designing screens, I do competitor analysis and detailed user flow reviews.',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '3:40',
+                                  seconds: 220,
+                                  text: 'For wireframing and prototyping, I use Figma daily and I am also familiar with Adobe XD.',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '3:57',
+                                  seconds: 237,
+                                  text: 'For usability testing and iteration, we run A/B testing along with positive and negative testing.',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '4:07',
+                                  seconds: 247,
+                                  text: 'Yes, I follow WCAG accessibility standards in my designs.',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '5:10',
+                                  seconds: 310,
+                                  text: 'My expected compensation is around 5-6 LPA.',
+                                },
+                                {
+                                  speaker: (reportCandidateName || 'ADITYA').split(' ')[0].toUpperCase(),
+                                  isCandidate: true,
+                                  time: '5:28',
+                                  seconds: 328,
+                                  text: 'I am currently serving notice and have 60 days left.',
+                                },
+                              ].map((turn, index) => {
+                                const isHighlighted = highlightedTranscriptTime === turn.time;
+                                return (
+                                  <div
+                                    key={index}
+                                    id={`transcript-turn-${turn.time}`}
+                                    onClick={() => {
+                                      setAudioTimeSeconds(turn.seconds);
+                                      setHighlightedTranscriptTime(turn.time);
+                                    }}
+                                    className={`flex items-start gap-4 px-4 py-2.5 rounded-lg cursor-pointer transition-all ${
+                                      isHighlighted
+                                        ? 'bg-[#dbeafe] ring-2 ring-[#0263d1] shadow-xs'
+                                        : turn.isCandidate
+                                          ? 'bg-[#f1f6fd] hover:bg-[#e7f0fc]'
+                                          : 'bg-white hover:bg-slate-50'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`text-[11px] font-bold uppercase tracking-wide w-16 shrink-0 pt-0.5 ${
+                                        turn.isCandidate && !isHighlighted ? 'text-slate-500' : 'text-[#0263d1]'
+                                      }`}
+                                    >
+                                      {turn.speaker}
+                                    </span>
+                                    <span
+                                      className={`text-[11px] w-10 shrink-0 tabular-nums pt-0.5 ${
+                                        isHighlighted ? 'text-[#0263d1] font-semibold' : 'text-slate-400'
+                                      }`}
+                                    >
+                                      {turn.time}
+                                    </span>
+                                    <p className="text-xs text-slate-800 leading-relaxed flex-1">{turn.text}</p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           ) : (
@@ -1493,7 +2543,7 @@ export default function App() {
     </main>
       </div>
 
-      {/* Requirement Selection / SkillBrew Report Modal */}
+      {/* Requirement Selection Modal */}
       {showReportCard && (
         <div
           role="dialog"
@@ -1505,127 +2555,75 @@ export default function App() {
             className="bg-white rounded-lg shadow-2xl border border-slate-200 p-5 max-w-md w-full flex flex-col gap-4 relative animate-in fade-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
-            {reportStep === 'select-requirement' ? (
-              <>
-                {/* Header */}
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div className="flex flex-col gap-0.5">
-                    <div className="flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-[#00607a]" />
-                      <h3 className="text-sm font-bold text-slate-900">Select Requirement</h3>
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex flex-col gap-0.5">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#00607a]" />
+                  <h3 className="text-sm font-bold text-slate-900">Select Requirement</h3>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Choose a requirement for <span className="font-semibold text-slate-800">{reportCandidateName}</span> to view the SkillBrew report.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowReportCard(false)}
+                className="text-slate-400 hover:text-slate-700 p-1 rounded hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                title="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Requirement List */}
+            <div className="flex flex-col gap-2.5 max-h-[320px] overflow-y-auto pr-0.5">
+              {(CANDIDATE_REQUIREMENTS_MAP[reportCandidateName] || CANDIDATE_REQUIREMENTS_MAP['Aditya Roy Test']).map((req) => (
+                <button
+                  key={req.id}
+                  type="button"
+                  onClick={() => {
+                    const calls = CALL_HISTORY_BY_REQ[req.id] || DEFAULT_CALL_HISTORY;
+                    setSelectedRequirement(req);
+                    setSelectedCallId(calls[1]?.id || calls[0]?.id || 'call-2');
+                    setShowReportCard(false);
+                    setCurrentView('call-history');
+                  }}
+                  className="group p-3 border border-slate-200 hover:border-[#0284c7] hover:bg-sky-50/50 rounded-lg text-left transition-all cursor-pointer flex items-center justify-between gap-3"
+                >
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-slate-800 group-hover:text-[#006f8c] transition-colors truncate">
+                        {req.title}
+                      </span>
+                      <span className="bg-[#e0f2fe] text-[#0284c7] text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">
+                        {req.matchScore} Match
+                      </span>
                     </div>
-                    <p className="text-xs text-slate-500">
-                      Choose a requirement for <span className="font-semibold text-slate-800">{reportCandidateName}</span> to view the SkillBrew report.
-                    </p>
+                    <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                      <span>{req.department}</span>
+                      <span className="text-slate-300">·</span>
+                      <span>Applied {req.appliedDate}</span>
+                      <span className="text-slate-300">·</span>
+                      <span className="text-slate-700 font-medium">{req.status}</span>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowReportCard(false)}
-                    className="text-slate-400 hover:text-slate-700 p-1 rounded hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-                    title="Close"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all shrink-0" />
+                </button>
+              ))}
+            </div>
 
-                {/* Requirement List */}
-                <div className="flex flex-col gap-2.5 max-h-[320px] overflow-y-auto pr-0.5">
-                  {(CANDIDATE_REQUIREMENTS_MAP[reportCandidateName] || CANDIDATE_REQUIREMENTS_MAP['Aditya Roy Test']).map((req) => (
-                    <button
-                      key={req.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedRequirement(req);
-                        setReportStep('loading-report');
-                      }}
-                      className="group p-3 border border-slate-200 hover:border-[#0284c7] hover:bg-sky-50/50 rounded-lg text-left transition-all cursor-pointer flex items-center justify-between gap-3"
-                    >
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-slate-800 group-hover:text-[#006f8c] transition-colors truncate">
-                            {req.title}
-                          </span>
-                          <span className="bg-[#e0f2fe] text-[#0284c7] text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">
-                            {req.matchScore} Match
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                          <span>{req.department}</span>
-                          <span className="text-slate-300">·</span>
-                          <span>Applied {req.appliedDate}</span>
-                          <span className="text-slate-300">·</span>
-                          <span className="text-slate-700 font-medium">{req.status}</span>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </button>
-                  ))}
-                </div>
-
-                {/* Footer */}
-                <div className="flex justify-between items-center pt-2 border-t border-slate-100 text-xs text-slate-500">
-                  <span>Multiple requirements found</span>
-                  <button
-                    type="button"
-                    onClick={() => setShowReportCard(false)}
-                    className="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                {/* Header */}
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7] animate-pulse shrink-0"></span>
-                    <span className="text-xs font-bold text-slate-800 truncate">
-                      {reportCandidateName} - {selectedRequirement?.title}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowReportCard(false)}
-                    className="text-slate-400 hover:text-slate-700 p-1 rounded hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-                    title="Close"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Content Body */}
-                <div className="flex flex-col items-center justify-center py-6 text-center gap-3">
-                  <Loader2 className="w-8 h-8 text-[#0284c7] animate-spin" />
-                  <p className="text-sm font-semibold text-slate-800 tracking-tight">
-                    SkillBrew Report Here Loading...
-                  </p>
-                  <span className="text-xs text-slate-500 max-w-xs">
-                    Please wait while we gather verification metrics for{' '}
-                    <span className="font-medium text-slate-700">{selectedRequirement?.title}</span>.
-                  </span>
-                </div>
-
-                {/* Footer */}
-                <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => setReportStep('select-requirement')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0284c7] hover:text-[#0369a1] hover:bg-sky-50 rounded transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                    <span>Back to Requirements</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowReportCard(false)}
-                    className="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors cursor-pointer"
-                  >
-                    Close
-                  </button>
-                </div>
-              </>
-            )}
+            {/* Footer */}
+            <div className="flex justify-between items-center pt-2 border-t border-slate-100 text-xs text-slate-500">
+              <span>Multiple requirements found</span>
+              <button
+                type="button"
+                onClick={() => setShowReportCard(false)}
+                className="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}

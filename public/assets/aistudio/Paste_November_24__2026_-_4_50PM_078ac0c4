@@ -1,0 +1,1531 @@
+{ 
+
+    "status": true, 
+
+    "status_code": 200, 
+
+    "message": "Report fetched successfully", 
+
+    "data": { 
+
+        "report_status": "ready", 
+
+        "call_id": 3574, 
+
+        "call_status": "completed", 
+
+        "scheduled_at": "2026-11-20T08:03:00+00:00", 
+
+        "started_at": null, 
+
+        "ended_at": "2026-11-20T08:06:46.281065+00:00", 
+
+        "report": { 
+
+            "overall_score": 63, 
+
+            "verdict": "intermediate", 
+
+            "verdict_subline": "Expected CTC is well above the 2-6 LPA budget.", 
+
+            "ai_summary": "The candidate engaged in the screening for the Node.js Developer role but presents a significant compensation blocker. While they claim 4 years of experience across Node.js, APIs, and databases, their responses lacked any technical depth, consisting mostly of one-word answers. Furthermore, they introduced themselves as a Java developer, and their expected CTC of 15 LPA is well above the 2-6 LPA budget.", 
+
+            "decision_reasons": [ 
+
+                { 
+
+                    "text": "Candidate expects 15 LPA, which significantly exceeds the 2-6 LPA budget.", 
+
+                    "tone": "negative" 
+
+                }, 
+
+                { 
+
+                    "text": "Candidate introduced themselves as a Java developer, despite the role being for Node.js.", 
+
+                    "tone": "negative" 
+
+                }, 
+
+                { 
+
+                    "text": "Claimed 4 years of Node.js experience but provided only one-word answers with no technical depth.", 
+
+                    "tone": "negative" 
+
+                } 
+
+            ], 
+
+            "compatibility_results": [ 
+
+                { 
+
+                    "key": "candidate_introduction", 
+
+                    "label": "Candidate Background and Introduction", 
+
+                    "passed": true, 
+
+                    "status": "partial", 
+
+                    "value": "Java developer, 4 years exp", 
+
+                    "rationale": "Role is for a Node.js Developer. Candidate introduced themselves as a Java developer.", 
+
+                    "evidence_quote": "I'm a Java developer. With four years of experience.", 
+
+                    "evidence_turn_idx": 5, 
+
+                    "confidence": 0.9, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "experience_validation", 
+
+                    "label": "Node.js Backend Experience", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "4 years", 
+
+                    "rationale": "Role requires Node.js experience. Candidate claimed 4 years of experience.", 
+
+                    "evidence_quote": "four years", 
+
+                    "evidence_turn_idx": 7, 
+
+                    "confidence": 0.9, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "location_hybrid_fit", 
+
+                    "label": "Location & Work Arrangement Fit", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "Open to hybrid in Hyderabad/Pune", 
+
+                    "rationale": "Role requires hybrid work in Hyderabad or Pune. Candidate confirmed they are open to it.", 
+
+                    "evidence_quote": "Yeah.", 
+
+                    "evidence_turn_idx": 9, 
+
+                    "confidence": 0.8, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "framework_and_api_design", 
+
+                    "label": "Framework & API Development Fit", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "4 years", 
+
+                    "rationale": "Role requires experience with Node.js frameworks. Candidate claimed 4 years.", 
+
+                    "evidence_quote": "4 year", 
+
+                    "evidence_turn_idx": 11, 
+
+                    "confidence": 0.8, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "database_optimization", 
+
+                    "label": "Database Schema & Query Optimization", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "4 years", 
+
+                    "rationale": "Role requires database optimization experience. Candidate claimed 4 years.", 
+
+                    "evidence_quote": "4 years", 
+
+                    "evidence_turn_idx": 17, 
+
+                    "confidence": 0.8, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "auth_and_security", 
+
+                    "label": "Authentication & Application Security", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "3 years", 
+
+                    "rationale": "Role requires authentication and security experience. Candidate claimed 3 years.", 
+
+                    "evidence_quote": "three year", 
+
+                    "evidence_turn_idx": 25, 
+
+                    "confidence": 0.8, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "integrations_and_queues", 
+
+                    "label": "Third-Party & Message Queue Integration", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "3 years", 
+
+                    "rationale": "Role requires integration experience. Candidate claimed 3 years.", 
+
+                    "evidence_quote": "Yes. 3 years.", 
+
+                    "evidence_turn_idx": 27, 
+
+                    "confidence": 0.9, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "testing_and_quality", 
+
+                    "label": "Automated Testing Practices", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "4 years", 
+
+                    "rationale": "Role requires testing experience. Candidate claimed 4 years.", 
+
+                    "evidence_quote": "four years", 
+
+                    "evidence_turn_idx": 32, 
+
+                    "confidence": 0.8, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "expected_compensation", 
+
+                    "label": "Expected Compensation", 
+
+                    "passed": false, 
+
+                    "status": "fail", 
+
+                    "value": "15 LPA", 
+
+                    "rationale": "Role offers 2-6 LPA. Candidate expects 15 LPA, which is well above the budget.", 
+
+                    "evidence_quote": "I have 15 lakhs.", 
+
+                    "evidence_turn_idx": 36, 
+
+                    "confidence": 0.9, 
+
+                    "weight": 5 
+
+                }, 
+
+                { 
+
+                    "key": "notice_period", 
+
+                    "label": "Notice Period & Availability", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "30 days", 
+
+                    "rationale": "Candidate has a 30-day notice period, which is generally acceptable.", 
+
+                    "evidence_quote": "30 days", 
+
+                    "evidence_turn_idx": 38, 
+
+                    "confidence": 0.9, 
+
+                    "weight": 5 
+
+                } 
+
+            ], 
+
+            "technical_results": [ 
+
+                { 
+
+                    "skill": "Node JS", 
+
+                    "score": 20, 
+
+                    "status": "assessed", 
+
+                    "rationale": "Claimed 4 years of experience but provided no technical depth or elaboration.", 
+
+                    "evidence_quote": "four years", 
+
+                    "evidence_turn_idx": 7, 
+
+                    "confidence": 0.7, 
+
+                    "notes": "Claimed 4 years of experience but provided no technical depth or elaboration.", 
+
+                    "weight": null 
+
+                }, 
+
+                { 
+
+                    "skill": "JavaScript", 
+
+                    "score": 0, 
+
+                    "status": "insufficient_evidence", 
+
+                    "rationale": "Not explicitly discussed during the screening.", 
+
+                    "evidence_quote": null, 
+
+                    "evidence_turn_idx": null, 
+
+                    "confidence": 0.0, 
+
+                    "notes": "Not explicitly discussed during the screening.", 
+
+                    "weight": null 
+
+                }, 
+
+                { 
+
+                    "skill": "Rest Api", 
+
+                    "score": 20, 
+
+                    "status": "assessed", 
+
+                    "rationale": "Claimed 4 years of experience with API frameworks but offered no details.", 
+
+                    "evidence_quote": "4 year", 
+
+                    "evidence_turn_idx": 11, 
+
+                    "confidence": 0.7, 
+
+                    "notes": "Claimed 4 years of experience with API frameworks but offered no details.", 
+
+                    "weight": null 
+
+                } 
+
+            ], 
+
+            "technical_fit_note": "", 
+
+            "personality_results": [ 
+
+                { 
+
+                    "signal": "confidence", 
+
+                    "score": 40, 
+
+                    "status": "assessed", 
+
+                    "note": "Answered questions directly but with extreme brevity.", 
+
+                    "rationale": "Answered questions directly but with extreme brevity.", 
+
+                    "evidence_quote": "Yes. 3 years.", 
+
+                    "evidence_turn_idx": 27, 
+
+                    "confidence": 0.7, 
+
+                    "weight": null 
+
+                }, 
+
+                { 
+
+                    "signal": "intent", 
+
+                    "score": 60, 
+
+                    "status": "assessed", 
+
+                    "note": "Engaged with the screening questions and confirmed availability.", 
+
+                    "rationale": "Engaged with the screening questions and confirmed availability.", 
+
+                    "evidence_quote": "Yeah.", 
+
+                    "evidence_turn_idx": 9, 
+
+                    "confidence": 0.7, 
+
+                    "weight": null 
+
+                }, 
+
+                { 
+
+                    "signal": "interest", 
+
+                    "score": 60, 
+
+                    "status": "assessed", 
+
+                    "note": "Willing to proceed with the screening and discuss the role.", 
+
+                    "rationale": "Willing to proceed with the screening and discuss the role.", 
+
+                    "evidence_quote": "Yes.", 
+
+                    "evidence_turn_idx": 2, 
+
+                    "confidence": 0.8, 
+
+                    "weight": null 
+
+                }, 
+
+                { 
+
+                    "signal": "communication", 
+
+                    "score": 30, 
+
+                    "status": "assessed", 
+
+                    "note": "Provided only one-word or extremely brief answers, limiting effective communication.", 
+
+                    "rationale": "Provided only one-word or extremely brief answers, limiting effective communication.", 
+
+                    "evidence_quote": "four years", 
+
+                    "evidence_turn_idx": 7, 
+
+                    "confidence": 0.8, 
+
+                    "weight": null 
+
+                }, 
+
+                { 
+
+                    "signal": "energy", 
+
+                    "score": 30, 
+
+                    "status": "assessed", 
+
+                    "note": "Responses were flat and minimal, showing little enthusiasm.", 
+
+                    "rationale": "Responses were flat and minimal, showing little enthusiasm.", 
+
+                    "evidence_quote": "4 year", 
+
+                    "evidence_turn_idx": 11, 
+
+                    "confidence": 0.7, 
+
+                    "weight": null 
+
+                }, 
+
+                { 
+
+                    "signal": "professionalism", 
+
+                    "score": 80, 
+
+                    "status": "assessed", 
+
+                    "note": "Maintained a polite demeanor and answered questions without issue.", 
+
+                    "rationale": "Maintained a polite demeanor and answered questions without issue.", 
+
+                    "evidence_quote": "I'm a Java developer. With four years of experience.", 
+
+                    "evidence_turn_idx": 5, 
+
+                    "confidence": 0.8, 
+
+                    "weight": null 
+
+                } 
+
+            ], 
+
+            "advice": [ 
+
+                { 
+
+                    "key": "blocker", 
+
+                    "label": "", 
+
+                    "severity": "likely_blocker", 
+
+                    "title": "Review compensation mismatch", 
+
+                    "note": "Candidate expects 15 LPA, which is significantly above the offered budget of 2-6 LPA. Confirm with the hiring manager if this is negotiable.", 
+
+                    "likely_blocker": true 
+
+                }, 
+
+                { 
+
+                    "key": "next_round", 
+
+                    "label": "", 
+
+                    "severity": "open_question", 
+
+                    "title": "Assess technical depth", 
+
+                    "note": "Candidate provided only one-word answers regarding their experience. A technical round is needed to verify actual Node.js capabilities.", 
+
+                    "likely_blocker": false 
+
+                } 
+
+            ], 
+
+            "candidate_profile": { 
+
+                "location": null, 
+
+                "exp": "four years", 
+
+                "role": "Java developer", 
+
+                "work_mode": null 
+
+            }, 
+
+            "engagement": { 
+
+                "level": "low", 
+
+                "score": 30, 
+
+                "summary": "The candidate provided extremely brief, mostly one-word answers throughout the call, offering no elaboration.", 
+
+                "drivers": [ 
+
+                    "one-word answers", 
+
+                    "lack of elaboration" 
+
+                ] 
+
+            }, 
+
+            "match": [ 
+
+                { 
+
+                    "key": "interested", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "Engaged in screening", 
+
+                    "confidence": 0.9, 
+
+                    "evidence_quote": "Yes.", 
+
+                    "evidence_turn_idx": 2 
+
+                }, 
+
+                { 
+
+                    "key": "experience", 
+
+                    "passed": true, 
+
+                    "status": "pass", 
+
+                    "value": "4 years", 
+
+                    "confidence": 0.9, 
+
+                    "evidence_quote": "four years", 
+
+                    "evidence_turn_idx": 7 
+
+                }, 
+
+                { 
+
+                    "key": "location", 
+
+                    "passed": null, 
+
+                    "status": "not_asked", 
+
+                    "value": null, 
+
+                    "confidence": 0.0, 
+
+                    "evidence_quote": null, 
+
+                    "evidence_turn_idx": null 
+
+                }, 
+
+                { 
+
+                    "key": "compensation", 
+
+                    "passed": false, 
+
+                    "status": "fail", 
+
+                    "value": "15 LPA", 
+
+                    "confidence": 0.9, 
+
+                    "evidence_quote": "I have 15 lakhs.", 
+
+                    "evidence_turn_idx": 36 
+
+                } 
+
+            ], 
+
+            "additional_que_ans": [], 
+
+            "report_extras": { 
+
+                "reschedule": { 
+
+                    "should_reschedule": null, 
+
+                    "confidence": 0.9, 
+
+                    "value": "Screen complete — no report reschedule" 
+
+                }, 
+
+                "call_coverage": 95, 
+
+                "language_sample": { 
+
+                    "producer": "sb-ai-assessment-be:language-sample-v1", 
+
+                    "excluded_turns": [ 
+
+                        1 
+
+                    ], 
+
+                    "assessment_basis": "audio_and_transcript", 
+
+                    "sample_truncated": false, 
+
+                    "audio_fault_turns": [], 
+
+                    "exclusion_reasons": { 
+
+                        "1": "warm_up" 
+
+                    }, 
+
+                    "scoring_input_hash": "86956c3f27948e246b26acbcd684f91b2d770d73ad703bf2c0d03cd825201ab7", 
+
+                    "total_call_seconds": 0.0, 
+
+                    "mean_asr_confidence": null, 
+
+                    "candidate_turn_count": 18, 
+
+                    "candidate_word_count": 37, 
+
+                    "elicitation_coverage": { 
+
+                        "comparison": false, 
+
+                        "explanation": false, 
+
+                        "disagreement": false, 
+
+                        "hypothetical": false, 
+
+                        "narrative_past": false 
+
+                    }, 
+
+                    "clarification_requests": 0, 
+
+                    "candidate_speech_seconds": 10.7, 
+
+                    "low_confidence_token_ratio": null 
+
+                }, 
+
+                "english_proficiency": { 
+
+                    "detail": "English proficiency evaluation disabled", 
+
+                    "status": "disabled" 
+
+                }, 
+
+                "communication_assessment": { 
+
+                    "status": "assessed", 
+
+                    "summary": "The candidate's communication was characterized by extreme brevity, making it difficult to assess language proficiency fully. Intelligibility was occasionally impacted by pronunciation or audio issues.", 
+
+                    "strengths": [ 
+
+                        "Direct and concise responses" 
+
+                    ], 
+
+                    "dimensions": { 
+
+                        "clarity": { 
+
+                            "level": "needs_improvement", 
+
+                            "score": 40, 
+
+                            "status": "assessed", 
+
+                            "summary": "Meaning was sometimes obscured by brief or unclear articulation.", 
+
+                            "confidence": 0.6, 
+
+                            "evidence_quote": "este lax", 
+
+                            "evidence_turn_idx": 34 
+
+                        }, 
+
+                        "fluency": { 
+
+                            "level": "needs_improvement", 
+
+                            "score": 40, 
+
+                            "status": "assessed", 
+
+                            "summary": "Speech was fragmented into very short, isolated phrases.", 
+
+                            "confidence": 0.6, 
+
+                            "evidence_quote": "Yes. 3 years.", 
+
+                            "evidence_turn_idx": 27 
+
+                        }, 
+
+                        "grammar": { 
+
+                            "level": "none", 
+
+                            "score": 0, 
+
+                            "status": "insufficient_evidence", 
+
+                            "summary": "Responses were too brief to assess grammatical control.", 
+
+                            "confidence": 0.0, 
+
+                            "evidence_quote": "I'm a Java developer. With four years of experience.", 
+
+                            "evidence_turn_idx": 5 
+
+                        }, 
+
+                        "coherence": { 
+
+                            "level": "none", 
+
+                            "score": 0, 
+
+                            "status": "insufficient_evidence", 
+
+                            "summary": "Responses lacked sufficient length to evaluate structural coherence.", 
+
+                            "confidence": 0.0, 
+
+                            "evidence_quote": "I have 15 lakhs.", 
+
+                            "evidence_turn_idx": 36 
+
+                        }, 
+
+                        "vocabulary": { 
+
+                            "level": "none", 
+
+                            "score": 0, 
+
+                            "status": "insufficient_evidence", 
+
+                            "summary": "Lexical range could not be assessed due to minimal output.", 
+
+                            "confidence": 0.0, 
+
+                            "evidence_quote": "four years", 
+
+                            "evidence_turn_idx": 7 
+
+                        }, 
+
+                        "intelligibility": { 
+
+                            "level": "needs_improvement", 
+
+                            "score": 40, 
+
+                            "status": "assessed", 
+
+                            "summary": "Several responses were difficult to decode, requiring repetition from the bot.", 
+
+                            "confidence": 0.7, 
+
+                            "evidence_quote": "corrier", 
+
+                            "evidence_turn_idx": 15 
+
+                        } 
+
+                    }, 
+
+                    "overall_level": "needs_improvement", 
+
+                    "overall_score": 20, 
+
+                    "assessment_basis": "audio_and_transcript", 
+
+                    "selected_language": "en-in", 
+
+                    "observed_languages": [ 
+
+                        "en-in" 
+
+                    ], 
+
+                    "areas_for_improvement": [ 
+
+                        "Provide more detailed answers", 
+
+                        "Improve clarity of speech" 
+
+                    ], 
+
+                    "dominant_spoken_language": "en-in" 
+
+                } 
+
+            }, 
+
+            "call_coverage": 95, 
+
+            "weights": { 
+
+                "compatibility": 85, 
+
+                "technical": 13, 
+
+                "personality": 50 
+
+            }, 
+
+            "language": "en-in", 
+
+            "schema_version": "p6-2026-08", 
+
+            "partial": false, 
+
+            "confidence_low": false, 
+
+            "generated_at": "2026-11-20T08:08:20.161217Z", 
+
+            "role": { 
+
+                "id": 551, 
+
+                "title": "Node.js Developer", 
+
+                "location": "Hyderabad, Pune", 
+
+                "work_type": "contract", 
+
+                "work_mode": "hybrid" 
+
+            }, 
+
+            "transcript": [ 
+
+                { 
+
+                    "ts": "08:03", 
+
+                    "role": "agent", 
+
+                    "content": "Hi, this is Rhea calling from First Meridian Global Pvt Ltd about a Node.js Developer opportunity — would now be a good time to talk about it?", 
+
+                    "t_start": 0, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:03", 
+
+                    "role": "agent", 
+
+                    "content": "now be a good time to talk about it?", 
+
+                    "t_start": 7, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:03", 
+
+                    "role": "user", 
+
+                    "content": "Yes.", 
+
+                    "t_start": 14, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 4.22 
+
+                }, 
+
+                { 
+
+                    "ts": "08:03", 
+
+                    "role": "agent", 
+
+                    "content": "Great. To start, could you please walk me through your professional background and your primary tech stack?", 
+
+                    "t_start": 16, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:03", 
+
+                    "role": "agent", 
+
+                    "content": "Sorry, I didn't quite catch that. Couldyou please walk me through your professional background and primary tech stack?", 
+
+                    "t_start": 23, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:03", 
+
+                    "role": "user", 
+
+                    "content": "I'm a Java developer. With four years of experience.", 
+
+                    "t_start": 35, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 3.22 
+
+                }, 
+
+                { 
+
+                    "ts": "08:03", 
+
+                    "role": "agent", 
+
+                    "content": "Right. And how much hands-on experience do you have in building server-side applications with Node.js?", 
+
+                    "t_start": 36, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "user", 
+
+                    "content": "four years", 
+
+                    "t_start": 45, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.4 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "agent", 
+
+                    "content": "Four years, got it. And are you based in or open to working hybrid in Hyderabad or Pune under a contract agreement?", 
+
+                    "t_start": 47, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "user", 
+
+                    "content": "Yeah.", 
+
+                    "t_start": 56, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.22 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "agent", 
+
+                    "content": "Perfect. How much experience do you have with Node.js frameworks like Express.js or NestJS for building APIs?", 
+
+                    "t_start": 58, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "user", 
+
+                    "content": "4 year", 
+
+                    "t_start": 66, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.44 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "agent", 
+
+                    "content": "Okay. And could you tell me about your experience in designing schemas and optimizing queries across both SQL and NoSQL databases?", 
+
+                    "t_start": 68, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "user", 
+
+                    "content": "forias", 
+
+                    "t_start": 79, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.4 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "agent", 
+
+                    "content": "Right. Could you walk me through your experience with designing schemas and optimizing queries across both SQL and NoSQL databases?", 
+
+                    "t_start": 81, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "user", 
+
+                    "content": "corrier", 
+
+                    "t_start": 90, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.34 
+
+                }, 
+
+                { 
+
+                    "ts": "08:04", 
+
+                    "role": "agent", 
+
+                    "content": "Sorry, I didn't quite catch that. Could you walk me through your experience with designing schemas and optimizing queries across both SQL and NoSQL databases?", 
+
+                    "t_start": 92, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "user", 
+
+                    "content": "4 years", 
+
+                    "t_start": 102, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.42 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "agent", 
+
+                    "content": "Understood. And how familiar are you with implementing secure authentication mechanisms like JWT or OAuth and standard security practices?", 
+
+                    "t_start": 104, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "user", 
+
+                    "content": "courier", 
+
+                    "t_start": 114, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.4 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "agent", 
+
+                    "content": "Sorry, I didn't quite catch that — could you say it again? How familiar are you with implementing secure authentication mechanisms like JWT or OAuth and standard security practices?", 
+
+                    "t_start": 117, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "user", 
+
+                    "content": "Courier", 
+
+                    "t_start": 128, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.34 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "agent", 
+
+                    "content": "Sorry, I didn't quite catch that — could you say it again? How familiar are you with implementing secure authentication mechanisms like JWT or OAuth and standard security practices?", 
+
+                    "t_start": 131, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "user", 
+
+                    "content": "Courier", 
+
+                    "t_start": 133, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.44 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "agent", 
+
+                    "content": "Sorry, I didn't quite catch that — could you say it again? How familiar are you with implementing secure authentication mechanisms like JWT or OAuth and standard security practices?", 
+
+                    "t_start": 136, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "user", 
+
+                    "content": "three year", 
+
+                    "t_start": 147, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.64 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "agent", 
+
+                    "content": "Right. And do you have hands-on experience with integrating third-party APIs or payment gateways into backend systems?", 
+
+                    "t_start": 149, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "user", 
+
+                    "content": "Yes. 3 years.", 
+
+                    "t_start": 158, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.66 
+
+                }, 
+
+                { 
+
+                    "ts": "08:05", 
+
+                    "role": "agent", 
+
+                    "content": "Okay. And what's your experience with writing unit and integration tests using frameworks like Jest or Mocha?", 
+
+                    "t_start": 159, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "agent", 
+
+                    "content": "Could you please share how many years of experience you have with those testing", 
+
+                    "t_start": 167, 
+
+                    "turn_kind": "agent_utterance" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "user", 
+
+                    "content": "Yeah.", 
+
+                    "t_start": 167, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.32 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "agent", 
+
+                    "content": "frameworks?", 
+
+                    "t_start": 169, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "user", 
+
+                    "content": "four years", 
+
+                    "t_start": 174, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.62 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "agent", 
+
+                    "content": "Got it. And what are your salary expectations for this contract engagement?", 
+
+                    "t_start": 176, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "user", 
+
+                    "content": "este lax", 
+
+                    "t_start": 183, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.46 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "agent", 
+
+                    "content": "Sixty lakhs, got it. And what is your current notice period or availability to join?", 
+
+                    "t_start": 184, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "user", 
+
+                    "content": "I have 15 lakhs.", 
+
+                    "t_start": 191, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.94 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "agent", 
+
+                    "content": "Sorry, I think I cut you off — could you please share your current notice period or availability to join?", 
+
+                    "t_start": 193, 
+
+                    "turn_kind": "agent_question" 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "user", 
+
+                    "content": "30 days", 
+
+                    "t_start": 199, 
+
+                    "turn_kind": "candidate_utterance", 
+
+                    "speech_seconds": 0.46 
+
+                }, 
+
+                { 
+
+                    "ts": "08:06", 
+
+                    "role": "agent", 
+
+                    "content": "Really appreciate you walking me through all that, Sandeep — you'll hear from us on next steps soon. Take care!", 
+
+                    "t_start": 201, 
+
+                    "turn_kind": "agent_utterance" 
+
+                } 
+
+            ] 
+
+        }, 
+
+        "retry_after_seconds": null, 
+
+        "reason": null, 
+
+        "next_call_id": null 
+
+    } 
+
+} 
